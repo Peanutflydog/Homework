@@ -3,19 +3,20 @@
 ## 解題說明  
 本作業要求使用課本章節的鏈結串列表示法，實作一個完整的稀疏矩陣（Sparse Matrix）運算系統，並包含 Exercise 6 所列出的所有函式    
 
-**(1)節點結構 (MatrixNode)：**  
+**(1)節點結構：**  
 
-每個非零元素由一個節點表示，包含資料成員：row（列索引）、col（行索引）、value（數值），以及兩個指標 right（水平向右指標，或題目所述之 rowLink）與 down（垂直向下指標，或題目所述之 colLink）。
+每個非零元素由一個節點表示，包含資料成員：row、col、value，以及兩個指標 right與down
   
-**(2)雙環狀鏈結串列（Two Circular Lists）：**  
+**(2)雙環狀鏈結串列：**  
 
-列串列（Row List）：透過 right 指標將節點依「列優先、同列內依行遞增」的順序串接成環狀串列。
-行串列（Column List）：透過 down 指標將節點依「行優先、同行內依列遞增」的順序串接成環狀串列。
-共用首節點（Header Node）：列串列與行串列共用同一個首節點 head（存放矩陣維度資訊 row = rows, col = cols, value = terms）。若矩陣全為零，則 head->right = head 且 head->down = head。
-**(3)可用空間串列（Available-Space List, av）：**
-透過靜態指標 av 維護回收的節點鏈結，解構子或清除節點時將節點歸還至 av，配置新節點時優先從 av 取得，以提升記憶體重複使用效率。
+列串列：透過 right 指標將節點依「列優先、同列內依行遞增」的順序串接成環狀串列  
+行串列：透過 down 指標將節點依「行優先、同行內依列遞增」的順序串接成環狀串列  
+共用首節點：列串列與行串列共用同一個首節點 head（存放矩陣維度資訊 row = rows, col = cols, value = terms）
+若矩陣全為零，則 head->right = head 且 head->down = head  
+**(3)可用空間串列：**  
+透過靜態指標 av 維護回收的節點鏈結，解構子或清除節點時將節點歸還至 av，配置新節點時優先從 av 取得，以提升記憶體重複使用效率  
 
-**必須包含以下函式**
+**必須包含以下函式**  
 (a) operator>>  
 (b) operator<<  
 (c) Matrix(const Matrix& a)  
