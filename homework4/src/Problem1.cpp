@@ -280,29 +280,29 @@ ostream& operator<<(ostream& os, const Matrix& m) {
 
 int main() {
     Matrix A, B;
-    cout << "½Ð¿é¤J¯x°} A (rows cols terms¡A±µµÛ¨C¦æ¿é¤J row col value)¡G\n";
+    cout << "è«‹è¼¸å…¥çŸ©é™£ A (rows cols termsï¼ŒæŽ¥è‘—æ¯è¡Œè¼¸å…¥ row col value)ï¼š\n";
     cin >> A;
-    cout << "½Ð¿é¤J¯x°} B (rows cols terms¡A±µµÛ¨C¦æ¿é¤J row col value)¡G\n";
+    cout << "è«‹è¼¸å…¥çŸ©é™£ B (rows cols termsï¼ŒæŽ¥è‘—æ¯è¡Œè¼¸å…¥ row col value)ï¼š\n";
     cin >> B;
 
-    cout << "\n--- ¯x°} A ---\n" << A;
-    cout << "\n--- ¯x°} B ---\n" << B;
+    cout << "\n--- çŸ©é™£ A ---\n" << A;
+    cout << "\n--- çŸ©é™£ B ---\n" << B;
 
-    cout << "\n--- A ªºÂà¸m¯x°} (A^T) ---\n" << A.Transpose();
+    cout << "\n--- A çš„è½‰ç½®çŸ©é™£ (A^T) ---\n" << A.Transpose();
 
     try {
         cout << "\n--- A + B ---\n" << (A + B);
         cout << "\n--- A - B ---\n" << (A - B);
     }
     catch (const exception& e) {
-        cout << "\n¥[´îªk¿ù»~: " << e.what() << "\n";
+        cout << "\nåŠ æ¸›æ³•éŒ¯èª¤: " << e.what() << "\n";
     }
 
     try {
         cout << "\n--- A * B ---\n" << (A * B);
     }
     catch (const exception& e) {
-        cout << "\n­¼ªk¿ù»~: " << e.what() << "\n";
+        cout << "\nä¹˜æ³•éŒ¯èª¤: " << e.what() << "\n";
     }
     return 0;
 }
