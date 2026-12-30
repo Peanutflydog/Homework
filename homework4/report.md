@@ -1,233 +1,69 @@
 # 41143142
 ### Problem1  
 ## 解題說明  
-Ackermann's funtion $A(m,n)$ 定義如下：  
-<img width="636" height="132" alt="image" src="https://github.com/user-attachments/assets/0b1e7100-7286-481c-9ef3-5c1284d3f223" />  
-Ackermann 函數是一個成長速度非常快的遞迴函數，即使輸入值不大，也會產生非常大量的函式呼叫。  
-**(1) 撰寫一個遞迴函式計算 Ackermann 函數**  
+本作業要求使用課本章節的鏈結串列表示法，實作一個完整的稀疏矩陣（Sparse Matrix）運算系統，並包含 Exercise 6 所列出的所有函式    
 
-  如果 m=0，回傳 n+1  
-  如果 n=0，計算 $A(m-1,1)$  
-  其他情況，計算 $A(m−1,A(m,n−1))$  
+**(1)節點結構 (MatrixNode)：**  
+
+每個非零元素由一個節點表示，包含資料成員：row（列索引）、col（行索引）、value（數值），以及兩個指標 right（水平向右指標，或題目所述之 rowLink）與 down（垂直向下指標，或題目所述之 colLink）。
   
-**(2) 撰寫一個非遞迴演算法計算 Ackermann 函數**  
+**(2)雙環狀鏈結串列（Two Circular Lists）：**  
 
-Ackermann's funtion本身有巢狀遞迴  
-$A(m−1,A(m,n−1))$  
-使用堆疊呼叫函式，利用LIFO特性，保存還未計算的m  
-## 程式實作  
-**(1)**    
-```cpp
-#include <iostream>
-using namespace std;
+列串列（Row List）：透過 right 指標將節點依「列優先、同列內依行遞增」的順序串接成環狀串列。
+行串列（Column List）：透過 down 指標將節點依「行優先、同行內依列遞增」的順序串接成環狀串列。
+共用首節點（Header Node）：列串列與行串列共用同一個首節點 head（存放矩陣維度資訊 row = rows, col = cols, value = terms）。若矩陣全為零，則 head->right = head 且 head->down = head。
+**(3)可用空間串列（Available-Space List, av）：**
+透過靜態指標 av 維護回收的節點鏈結，解構子或清除節點時將節點歸還至 av，配置新節點時優先從 av 取得，以提升記憶體重複使用效率。
 
-int Ackermann(int m, int n)
-{
-    if (m == 0) {
-        return n + 1;
-    }
-    else if (n == 0) {
-        return Ackermann(m - 1, 1);
-    }
-    else {
-        return Ackermann(m - 1, Ackermann(m, n - 1));
-    }
-}
-
-int main()
-{
-    int m, n;
-
-    cin >> m >> n;
-    cout << Ackermann(m, n) << endl;
-
-    return 0;
-}
-```
-**(2)**
-```cpp
-#include <iostream>
-#include <cstdlib>
-
-using namespace std;
-
-int Ackermann(int m, int n)
-{
-    int c = 100;
-    int top = 0;
-
-    int* stack = new int[c];
-
-    stack[top++] = m;
-
-    while (top > 0)
-    {
-        m = stack[--top];
-
-        if (m == 0){
-            n++;
-        }
-        else if (n == 0){
-            if (top >= c){
-                c *= 2;
-                int* newStack = new int[c];
-
-                for (int i = 0; i < top; i++) {
-                    newStack[i] = stack[i];
-                }
-
-                delete[] stack;
-                stack = newStack;
-            }
-
-            stack[top++] = m - 1;
-            n = 1;
-        }
-        else
-        {
-            if (top + 2 >= c) {
-                c *= 2;
-
-                int* newStack = new int[c];
-
-                for (int i = 0; i < top; i++) {
-                    newStack[i] = stack[i];
-                }
-
-                delete[] stack;
-                stack = newStack;
-            }
-
-            stack[top++] = m - 1;
-            stack[top++] = m;
-            n--;
-        }
-    }
-
-    int result = n;
-
-    delete[] stack;
-
-    return result;
-}
-
-int main()
-{
-    int m, n;
-
-    cin >> m >> n;
-    cout << Ackermann(m, n) << endl;
-
-    return 0;
-}
-```
-## 效能分析  
-**(1)遞迴函式**
-Ackermann's funtion成長速度非常快，因此其時間複雜度也會快速增加  
-$T(m,n)$ =  
-            $O(1)$  
-            $T(m-1, 1)$ + $O(1)$  
-            $T(m, n-1)$ + $T(m-1, A(m, n-1))$ +$O(1)$  
-計算時間無法簡單表示成一般的函式  
-時間複雜度 非常快速成長  
-
-當m,n增加，遞迴深度也會快速增加  
-空間複雜度 最大遞迴深度  
-
-**(2)非遞迴演算法**
-時間複雜度 與 **遞迴函式** 同等級  
-空間複雜度 與堆疊最大大小有關
-
-## 測試與驗證  
-**(1)遞迴函式**  
-  <img width="1101" height="333" alt="image" src="https://github.com/user-attachments/assets/b6a7a105-21a8-4612-8e1b-436ed0cf26c8" />  
-  <img width="743" height="211" alt="image" src="https://github.com/user-attachments/assets/a4be7c0f-7258-4842-bff1-5fc22fce1c0a" />  
-
-**(2)非遞迴演算法**  
-  <img width="643" height="252" alt="image" src="https://github.com/user-attachments/assets/5cf265b7-6915-4a74-b028-41478bd0d62a" />  
-  <img width="458" height="94" alt="image" src="https://github.com/user-attachments/assets/63643e7d-9e6f-4baf-acff-357c3517f18e" />  
-
-## 申論及開發報告  
-主要使用遞迴的方式實作 Ackermann's funtion  
-由於 Ackermann's funtion本身就是透過遞迴定義，因此遞迴函式可以直接依照數學定義進行轉換，Ackermann's funtion具有非常快速的成長速度，當輸入值稍微增加時，就可能產生大量的遞迴呼叫
-因此如果輸入值過大，可能造成執行時間過長或堆疊溢位
-另外使用堆疊建立非遞迴演算法，透過堆疊的 LIFO 特性，可以模擬原本函式遞迴的執行順序
-
-### Problem2  
-## 解題說明  
-  如果 $S$ 是一個包含 $n$ 個元素的集合，則 $S$ 的冪集是由 $S$ 所有可能的子集合所組成的集合  
-  $S$ = {a,b,c}  
-  則 $P(S)$ = {∅,{a},{b},{c},{a,b},{a,c},{b,c},{a,b,c}}  
-  一個包含 $n$ 個元素的集合，其冪集一共有  $2^n$ 個子集合
-  
-  使用 遞迴 產生所有子集合  
-  假設目前集合為 $S$ = {a,b,c}  
-  取出最後一個元素 $c$ 計算 $P({a,b})$  
-  得到 {∅,{a},{b},{a,b}}  
-  接著將 $c$ 分別加入上述每一個子集合 {{c},{a,c},{b,c},{a,b,c}}  
-  最後將兩部分合併 P({a,b,c}) = {​∅,{a},{b},{a,b},{c},{a,c},{b,c},{a,b,c}}  ​
+**必須包含以下函式**
+(a) operator>>
+(b) operator<<
+(c) Matrix(const Matrix& a)
+(d) operator=
+(e) ~Matrix()
+(f) operator+
+(g) operator-
+(h) operator*
+(i) Transpose()
 
 ## 程式實作  
-  ```cpp
-  #include <iostream>
 
-using namespace std;
+## 效能分析
 
-void PowerSet(int* S, int n, int index, int* current, int currentSize)
-{
-    if (index == n){
+令 $r_A, c_A, t_A$ 分別代表矩陣 $A$ 的列數、行數與非零元素個數；$r_B, c_B, t_B$ 分別代表矩陣 $B$ 的列數、行數與非零元素個數。
 
-        cout << "{ ";
-        for (int i = 0; i < currentSize; i++)
-            cout << current[i] << " ";
-        cout << "}" << endl;
+**各函式時間複雜度**
 
-        return;
-    }
+| 函式 | 時間複雜度 | 說明 |
+| :--- | :--- | :--- |
+| **(a) `operator>>`** | $O(t_A^2)$ | 讀取 $t_A$ 筆資料，每次插入行串列時需走訪找尋插入點（若維護各行尾端指標陣列可降至 $O(c_A + t_A)$）。 |
+| **(b) `operator<<`** | $O(t_A)$ | 沿著 `right` 指標走訪所有非零節點一次即可輸出。 |
+| **(c) Copy Constructor** | $O(t_A^2)$ | 走訪來源矩陣 $t_A$ 個節點並重建雙環狀連結（搭配行尾指標陣列可為 $O(c_A + t_A)$）。 |
+| **(d) `operator=`** | $O(t_{this} + t_A^2)$ | 先回收原矩陣 $t_{this}$ 個節點，再複製矩陣 $A$。 |
+| **(e) `~Matrix()`** | $O(t_A)$ | 沿著 `right` 指標逐一將 $t_A + 1$ 個節點接回 `av` 串列。 |
+| **(f) `operator+`** | $O((t_A + t_B)^2)$ | 雙指標線性合併兩串列需 $O(t_A + t_B)$，加上結果矩陣建立行串列的時間。 |
+| **(g) `operator-`** | $O((t_A + t_B)^2)$ | 同加法，依序比對列與行索引並相減。 |
+| **(h) `operator*`** | $O(r_A \cdot t_B + c_B \cdot t_A + t_{res}^2)$ | 對 $A$ 的每一非零列與 $B$ 的每一非零行進行雙指標內積運算。 |
+| **(i) `Transpose()`** | $O(t_A^2)$ | 沿著 `down` 指標走訪即為轉置後的列序，再重建行串列。 |
 
-    PowerSet(S, n, index + 1, current, currentSize);
+1. **空間複雜度**：
+   * 課本原表示法需額外配置 $\max(rows, cols)$ 個 `HeadNode`（利用 `union` 區分 `head` 與 `entry` 節點），空間為 $O(\max(rows, cols) + t)$。
+   * 本題表示法**僅使用 1 個共用 `head` 節點**，不需額外的表頭陣列，空間複雜度精簡為 $O(t)$，結構更簡單且省記憶體。
 
-    current[currentSize] = S[index];
+2. **運算時間比較**：
+   * 在不建立輔助表頭陣列的情況下，本題表示法在插入節點維護行串列順序時需要搜尋 `down` 串列，因此插入成本較高。
+   * 但因為所有非零節點直接串成單一環狀串列，**走訪所有非零元素（如 `operator<<`、解構子、`operator+`、`operator-`）時不需跳過空列（Empty Rows）**，在極度稀疏（列數極大但非零項極少）的矩陣中反而比課本原表示法更快。
 
-    PowerSet(S, n, index + 1, current, currentSize + 1);
-}
-
-int main()
-{
-    int n;
-    cin >> n;
-
-    int* S = new int[n];
-    int* current = new int[n];
-
-    for (int i = 0; i < n; i++)
-        cin >> S[i];
-
-    PowerSet(S, n, 0, current, 0);
-
-    delete[] S;
-    delete[] current;
-
-    return 0;
-}
-  ```
-## 效能分析    
-  一個 n 個元素的集合有 $2^n$ 個子集合  
-  每次建立新的 subset 時，還需要複製原本的元素，因此最壞情況下需要額外的 $O(n)$  
-  時間複雜度為 $O(n2^n)$  
-  
-  $n$ 個元素，因此儲存所有結果需要 $O(n2^n)$  
-  遞迴本身會產生最多 $O(n)$ 的呼叫堆疊  
-  空間複雜度為 $O(n2^n)$  
 
 ## 測試與驗證  
-<img width="436" height="235" alt="image" src="https://github.com/user-attachments/assets/4c8d7e8f-e98a-4670-aae8-e261467e7cc4" />  
-<img width="437" height="384" alt="image" src="https://github.com/user-attachments/assets/6ab3fb49-bc65-42a8-89de-34f6ccbc0928" />  
+<img width="620" height="552" alt="image" src="https://github.com/user-attachments/assets/2c99f0fb-4b8e-458d-8e06-3d784d334c26" />  
+<img width="525" height="546" alt="image" src="https://github.com/user-attachments/assets/5fc4bfb3-e7c6-433f-8d7b-b3390b2ae1b8" />  
+<img width="991" height="203" alt="image" src="https://github.com/user-attachments/assets/98949ba2-93e1-4a71-b64a-50b2d380f37c" />
 
 ## 申論及開發報告  
-使用遞迴方式產生集合的冪集  
-先計算不包含目前元素的冪集，再將目前元素加入原本產生的每一個子集合，最後將兩個結果合併  
-例如對集合 {1,2,3}  
-先計算 $P$({1,2})  
-將元素 3 加入原本的每一個子集合，就能得到所有包含3的子集合  
-由於每增加一個元素，子集合的數量就會變成原本的兩倍，因此∣$P(S)$∣ = $2^n$  
+1. 雙環狀結構與單一首節點的優勢：  
+本程式採用單一共用 head 節點串聯列環狀串列與行環狀串列，相較於課本原本使用 union 與表頭陣列的設計，程式邏輯更直覺且大幅降低指標操作的複雜度
+2.可用空間串列（av）記憶體管理：  
+透過靜態指標 av 實作節點回收機制（GetNode 與 RetNode），在進行矩陣加法、減法、乘法與賦值運算產生暫時性物件並呼叫解構子時，能直接重複利用已配置的記憶體空間，減少頻繁呼叫 new 與 delete 所帶來的系統負擔
+3.矩陣乘法演算法設計：  
+在實作 operator* 時，直接利用本資料結構同時具備「列串列（right）」與「行串列（down）」的特性，外層迴圈逐列取得 \(A\) 的非零區間，內層迴圈逐行取得 \(B\) 的非零區間，並透過雙指標比對 \(A\) 的行索引與 \(B\) 的列索引計算內積，不需額外建立二維陣列即可完成稀疏矩陣乘法。  
