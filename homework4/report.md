@@ -16,15 +16,15 @@
 透過靜態指標 av 維護回收的節點鏈結，解構子或清除節點時將節點歸還至 av，配置新節點時優先從 av 取得，以提升記憶體重複使用效率。
 
 **必須包含以下函式**
-(a) operator>>
-(b) operator<<
-(c) Matrix(const Matrix& a)
-(d) operator=
-(e) ~Matrix()
-(f) operator+
-(g) operator-
-(h) operator*
-(i) Transpose()
+(a) operator>>  
+(b) operator<<  
+(c) Matrix(const Matrix& a)  
+(d) operator=  
+(e) ~Matrix()  
+(f) operator+  
+(g) operator-  
+(h) operator*  
+(i) Transpose()  
 
 ## 程式實作  
 
